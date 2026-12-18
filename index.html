@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quotients Beyond Explicit Group Actions: Learning Variable Equivalence with Local Geometry</title>
+  <meta name="description" content="ICLR 2027. Learning equivalence from task-relevant behavior without explicit group actions, with local quotient geometry for generation within and motion across equivalence classes.">
+  <meta name="keywords" content="quotient representation, equivalence, local geometry, flow matching, fibers, ICLR 2027">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quotients Beyond Explicit Group Actions (ICLR 2027)">
+  <meta property="og:description" content="Learning variable equivalence from task-relevant behavior, with local quotient geometry for generation within and motion across fibers.">
+  <meta property="og:url" content="https://williamrheeth.github.io/quotients-beyond-groups/">
+  <meta property="og:image" content="https://williamrheeth.github.io/quotients-beyond-groups/static/img/og.jpg">
+  <link rel="canonical" href="https://williamrheeth.github.io/quotients-beyond-groups/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ======================= sticky nav ======================= -->
+<header class="topnav" id="topnav">
+  <a class="brand" href="#top">Quotients <span>Beyond</span> Groups</a>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#method">Methods</a>
+    <a href="#demo">Interactive Demo</a>
+    <a href="#results">Results</a>
+    <a href="#bibtex">BibTeX</a>
+  </nav>
+</header>
+
+<!-- ======================= hero ======================= -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <h1 class="title">Quotients Beyond Explicit Group Actions: Learning Variable Equivalence with Local Geometry</h1>
+
+    <div class="authors">
+      <span class="author"><span class="a">Tai Hyoung Rhee</span><sup>1</sup>,</span>
+      <span class="author"><span class="a">Chaehyeon Song</span><sup>1</sup>,</span>
+      <span class="author"><span class="a">Maani Ghaffari</span><sup>2</sup>,</span>
+      <span class="author"><span class="a">Ayoung Kim</span><sup>1,†</sup></span>
+    </div>
+    <div class="affils">
+      <span class="author"><sup>1</sup>Seoul National University,</span>
+      <span class="author"><sup>2</sup>University of Michigan</span>
+    </div>
+    <p class="corr">† Corresponding author</p>
+    <p class="venue">ICLR 2027</p>
+
+    <div class="links">
+      <a class="btn" href="paper.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+        Paper
+      </a>
+      <a class="btn" href="https://openreview.net/forum?id=JrD283ECTV" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+        OpenReview
+      </a>
+      <span class="btn soon" title="Code release coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+        Code (coming soon)
+      </span>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg>
+        BibTeX
+      </a>
+    </div>
+  </div>
+
+  <div class="wrap-wide teaser reveal">
+    <div class="figure-card">
+      <img class="zoomable" src="static/img/teaser.webp" width="2000" height="840"
+           alt="Overview: task-relevant behavior defines equivalence across images, language and robot arms; a learned quotient map induces local geometry; generation moves within and across fibers.">
+    </div>
+  </div>
+</section>
+
+<!-- ======================= TL;DR ======================= -->
+<section class="tldr" id="overview">
+  <div class="wrap reveal">
+    <div class="box">
+      <span class="tag">TL;DR</span>
+      <p>Equivalence doesn't have to come from a group. We call two inputs equivalent when they <em>do the same thing for the task</em>,
+        learn a map that gives them one shared coordinate, and read the local geometry of each class off that map, so we can
+        <span class="c-blue">generate within</span> a class and <span class="c-red">move across</span> classes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= method ======================= -->
+<section class="block" id="method">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Methods</h2>
+      <p class="lead">Task-relevant behavior defines equivalence, and a learned quotient map gives equivalent realizations shared coordinates.
+        For smooth realizations, its differential induces a local quotient geometry. We use it to generate within a selected fiber
+        (\(\bar v_t = 0\)) and to move along changing fibers (\(\bar v_t \neq 0\)) while keeping quotient motion shared.</p>
+    </div>
+    <div class="figure-card method-fig reveal">
+      <img class="zoomable" src="static/img/fig1_overview.png" width="1904" height="587" loading="lazy"
+           alt="Method overview: behavior-defined quotient representation, local quotient geometry, fiber-preserving decoder, projectable dynamics, and cost-sensitive lift with flow matching.">
+    </div>
+    <div class="steps">
+      <article class="step kx reveal">
+        <span class="n">01 · EQUIVALENCE</span>
+        <h3>Behavior defines the classes</h3>
+        <p>Under context \(c\), a behavior map \(B_c\) summarizes what matters for the task. Equal behavior is an equivalence relation,
+          so no group, topology, or smoothness is needed to define the quotient.</p>
+        <div class="eq">\(x \sim_c x' \iff B_c(x) = B_c(x')\)</div>
+      </article>
+      <article class="step kx reveal">
+        <span class="n">02 · REPRESENTATION</span>
+        <h3>A learned quotient map</h3>
+        <p>We learn \(q_c\) to give each class one coordinate and different classes different coordinates. Its level sets, the
+          <b>fibers</b>, model the equivalence classes.</p>
+        <div class="eq">\(q_c(x) = q_c(x') \iff x \sim_c x'\)</div>
+      </article>
+      <article class="step vx reveal">
+        <span class="n">03 · LOCAL GEOMETRY</span>
+        <h3>Vertical vs. horizontal</h3>
+        <p>Where \(q_c\) has locally constant rank, its differential splits each tangent space into directions that keep the class
+          (<span class="c-blue">vertical</span>) and ones that change it (<span class="c-red">horizontal</span>).</p>
+        <div class="eq">\(\mathcal V_{c,x} = \ker Dq_{c,x},\;\; \mathcal H_{c,x} = \mathcal V_{c,x}^{\perp_{M_x}}\)</div>
+      </article>
+      <article class="step vx reveal">
+        <span class="n">04 · WITHIN A FIBER &nbsp;(\(\bar v_t = 0\))</span>
+        <h3>Fiber-preserving generation</h3>
+        <p>A straight step along a vertical direction leaves a curved fiber. A local implicit decoder adds a horizontal correction so every
+          sample stays on the fiber. Flow matching in its coordinates then learns a <b>cost-sensitive</b> distribution over equivalent realizations.</p>
+        <div class="eq">\(\varphi_i(u) = \Psi_i\!\big(E^V_i\xi + E^H_i h_i(\xi)\big),\;\; q_c(\varphi_i(u)) = z^\star\)</div>
+      </article>
+      <article class="step hx reveal">
+        <span class="n">05 · ACROSS FIBERS &nbsp;(\(\bar v_t \neq 0\))</span>
+        <h3>Projectable dynamics</h3>
+        <p>Lift one shared quotient velocity and confine any extra motion to the fiber. Equivalent realizations may take different paths,
+          but they always follow the same quotient trajectory. Group-equivariant flow is a special case.</p>
+        <div class="eq">\(v_\theta(x,t) = \underbrace{L_x \bar v_\theta(q_c(x),t)}_{\text{inter-fiber}} + \underbrace{P^V_x w_\theta(x,t)}_{\text{intra-fiber}}\)</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= interactive arm demo ======================= -->
+<section class="block" id="demo">
+  <div class="wrap-wide">
+    <div class="wrap" style="width:auto;max-width:var(--w);margin-left:0">
+      <div class="reveal">
+        <h2>Interactive Demo</h2>
+        <p class="lead">The behavior is the end-effector position of a three-link arm. Each <b>fiber</b> is the set of all joint
+          configurations that reach the ★. We use the paper's planar setup (link lengths, obstacle, and joint-effort cost), but take
+          exact forward kinematics as \(q\) so you can see the geometry that the method learns.</p>
+      </div>
+    </div>
+
+    <div class="arm-top reveal">
+      <div><span class="lbl">Behavior keeps</span>
+        <div class="seg" id="arm-ctx">
+          <button data-c="pos" class="on">Position&nbsp;(fiber = curves)</button>
+          <button data-c="pose">Position + orientation&nbsp;(fiber = points)</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="chip v"><span class="d"></span>vertical · keeps class</span>
+        <span class="chip h"><span class="d"></span>horizontal · changes class</span>
+        <span class="chip g"><span class="d"></span>quotient motion</span>
+      </div>
+    </div>
+
+    <div class="arm-demo reveal">
+      <div class="canvas-card">
+        <span class="ttl">Workspace</span>
+        <canvas id="ws-canvas" width="680" height="560" aria-label="Planar arm workspace. Drag the star to move the target."></canvas>
+        <span class="hint" id="ws-hint">Drag the <b>★</b> to move the target. Every arm follows it in the same way. Drag the red disk to move the obstacle.</span>
+      </div>
+      <div class="canvas-card">
+        <span class="ttl">Joint space <span class="ttl-m">(θ₁, θ₂, θ₃)</span></span>
+        <canvas id="js-canvas" width="560" height="560" aria-label="Joint space with fibers. Drag to rotate."></canvas>
+        <span class="hint">Bold curve: the current fiber, shaded by preference. Grey: neighbouring fibers. Drag to rotate.</span>
+      </div>
+    </div>
+
+    <div class="arm-controls reveal">
+      <div class="ctrl" id="ctrl-within">
+        <h4>Generate within the fiber <span class="chip v">\(\bar v = 0\)</span></h4>
+        <p class="sm">Slide your arm along its fiber with the local decoder \(\varphi(u)\), and the endpoint stays put.</p>
+        <input type="range" id="dec-u" min="-4" max="4" step="0.01" value="0" aria-label="Decoder coordinate u">
+        <div class="rl"><span>decoder coordinate \(u\)</span><b id="dec-u-val">0.00</b></div>
+        <div class="row">
+          <label class="ck"><input type="checkbox" id="dec-lin" checked> show uncorrected tangent step</label>
+        </div>
+        <div class="row">
+          <button class="btn-sm" id="dec-anchor">Re-anchor chart here</button>
+        </div>
+        <div class="toast" id="dec-toast"></div>
+        <dl class="readout">
+          <dt>endpoint error · decoder</dt><dd id="ro-dec" class="good">0</dd>
+          <dt>endpoint error · tangent step</dt><dd id="ro-lin" class="bad">0</dd>
+        </dl>
+      </div>
+
+      <div class="ctrl" id="ctrl-pref">
+        <h4>Preferred representatives <span class="chip mute">\(p^\star_z\)</span></h4>
+        <p class="sm">Sample equivalent arms from the cost-sensitive fiber distribution \(\propto \mathbb 1_{A}\,e^{-\beta C}/J_q\). Raise \(\beta\) to prefer low joint effort.</p>
+        <input type="range" id="beta" min="0" max="30" step="0.5" value="8" aria-label="Inverse temperature beta">
+        <div class="rl"><span>inverse temperature \(\beta = 1/\tau\)</span><b id="beta-val">8.0</b></div>
+        <div class="row">
+          <button class="btn-sm primary" id="resample">Sample 6 arms</button>
+          <label class="ck"><input type="checkbox" id="obst" checked> obstacle</label>
+        </div>
+        <div id="comp-probs" hidden>
+          <div class="probbar" id="probbar"></div>
+          <div class="rl" id="prob-lbl"></div>
+        </div>
+        <dl class="readout">
+          <dt>fiber dimension</dt><dd id="ro-dim">1</dd>
+          <dt>connected components</dt><dd id="ro-comp">2</dd>
+        </dl>
+      </div>
+
+      <div class="ctrl" id="ctrl-across">
+        <h4>Move across fibers <span class="chip h">\(\bar v \neq 0\)</span></h4>
+        <p class="sm">Send the target along a path. Each arm follows \(v = L_x\bar v + P^V_x w\), so all of them share one quotient trajectory.</p>
+        <div class="row">
+          <div class="seg" id="paths">
+            <button data-p="line">Line</button>
+            <button data-p="circle">Circle</button>
+            <button data-p="eight">Figure-8</button>
+          </div>
+          <button class="btn-sm" id="stop-path" disabled>Stop</button>
+        </div>
+        <input type="range" id="drift" min="0" max="1" step="0.01" value="0" aria-label="Intra-fiber motion strength" style="margin-top:12px">
+        <div class="rl"><span>intra-fiber motion \(P^V_x w\)</span><b id="drift-val">0.00</b></div>
+        <dl class="readout">
+          <dt>shared quotient velocity</dt><dd id="ro-proj" class="good">\(Dq\,v = \bar v\)</dd>
+          <dt>max endpoint spread</dt><dd id="ro-spread" class="good">0</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= results ======================= -->
+<section class="block" id="results">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Results</h2>
+    </div>
+
+    <!-- MNIST generation -->
+    <div class="res-sub reveal">
+      <h3>Generation within &amp; across fibers</h3>
+      <p>With the MNIST encoder frozen, flow matching moves images <span class="c-blue">within</span> fibers of the identity context, changing
+        rotation, translation, slant, and thickness, and <span class="c-red">across</span> fibers along one learned quotient trajectory.
+        Each column is a single fiber. Each row follows the same trajectory. Hover a tile to see both.</p>
+      <div class="tabs" role="tablist" aria-label="Generation example" id="gen-tabs" style="margin-bottom:22px">
+        <button class="tab" role="tab" aria-selected="true" data-g="347">3 → 4 → 7</button>
+        <button class="tab" role="tab" aria-selected="false" data-g="83">8 → 3</button>
+        <button class="tab" role="tab" aria-selected="false" data-g="06">0 → 6</button>
+      </div>
+      <div class="gen">
+        <div>
+          <div class="colhead" id="gen-head"></div>
+          <div class="grid-wrap">
+            <div class="axis-v"><span>within fiber ↑</span></div>
+            <div class="tilegrid" id="gen-grid"></div>
+            <div class="axis-h"><span>across fibers</span></div>
+          </div>
+          <p id="gen-hover" style="font-size:13.5px;color:var(--muted);min-height:22px;margin:6px 0 0 34px"></p>
+        </div>
+        <div class="scrub">
+          <div class="big" id="gen-big"></div>
+          <div class="ctl">
+            <button class="play" id="gen-play" aria-label="Play / pause">
+              <svg viewBox="0 0 24 24" fill="currentColor" id="gen-play-ico"><path d="M7 4v16l13-8z"/></svg>
+            </button>
+            <input type="range" id="gen-s" min="0" max="4" step="0.01" value="0" aria-label="Position along the quotient trajectory">
+          </div>
+          <div class="marks" id="gen-marks"></div>
+          <p>Scrub the quotient trajectory. The five samples start on one fiber and remain on a shared fiber at every step:
+            <span class="c-blue">vertical motion changes appearance</span>, <span class="c-red">horizontal motion changes identity</span>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Robots -->
+    <div class="res-sub reveal">
+      <h3>Many arms, one outcome</h3>
+      <p>On the 7-DoF Franka Panda, the quotient keeps the end-effector pose. For a fixed pose, the fiber-preserving decoder and flow
+        matching produce diverse equivalent configurations with the preferred probabilities. For a moving pose, a time-dependent decoder
+        enforces the requested quotient path while flow matching decides how the redundant joints move.</p>
+      <div class="robots">
+        <div class="rcard">
+          <div class="head"><h4>Stationary quotient</h4><span class="chip v">within a fiber</span></div>
+          <div class="media"><img class="zoomable" src="static/img/spatial_arm.jpg" loading="lazy" alt="Spatial arm: one solid configuration and translucent equivalent configurations reaching the same end-effector pose (star)."></div>
+          <p>Translucent arms are sampled representatives of one fiber. All of them reach the same end-effector pose.</p>
+        </div>
+        <div class="rcard">
+          <div class="head"><h4>Dynamic quotient</h4>
+            <div class="dots" id="pd-dots" role="tablist" aria-label="Motion frames"></div>
+          </div>
+          <div class="media frames" id="pd-frames">
+            <img src="static/img/panda_1.png" class="on zoomable" loading="lazy" alt="Panda motion, step 1">
+            <span class="arr" aria-hidden="true">→</span>
+            <img src="static/img/panda_2.png" class="zoomable" loading="lazy" alt="Panda motion, step 2">
+            <span class="arr" aria-hidden="true">→</span>
+            <img src="static/img/panda_3.png" class="zoomable" loading="lazy" alt="Panda motion, step 3">
+          </div>
+          <p>Quotient-consistent motion: the end effector follows the requested path (<span style="color:var(--green);font-weight:600">green</span>), and the arm moves across fibers to keep up.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================= bibtex ======================= -->
+<section class="block" id="bibtex">
+  <div class="wrap reveal">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib">Copy</button>
+<pre id="bib-text"><span class="k">@inproceedings</span>{rhee2027quotients,
+  <span class="f">title</span>     = {Quotients Beyond Explicit Group Actions: Learning Variable Equivalence with Local Geometry},
+  <span class="f">author</span>    = {Rhee, Tai Hyoung and Song, Chaehyeon and Ghaffari, Maani and Kim, Ayoung},
+  <span class="f">booktitle</span> = {International Conference on Learning Representations (ICLR)},
+  <span class="f">year</span>      = {2027},
+  <span class="f">url</span>       = {https://openreview.net/forum?id=JrD283ECTV}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure"><img alt=""></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script defer src="static/js/main.js"></script>
+<script defer src="static/js/arm.js"></script>
+</body>
+</html>
